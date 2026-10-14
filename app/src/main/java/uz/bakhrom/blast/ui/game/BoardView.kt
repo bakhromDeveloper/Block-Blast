@@ -5,7 +5,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,12 +17,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import uz.bakhrom.blast.game.BOARD_SIZE
 import uz.bakhrom.blast.game.Board
 import uz.bakhrom.blast.game.Cell
 import uz.bakhrom.blast.game.Lines
 import uz.bakhrom.blast.game.Shape
+
+internal val BoardPadding = 6.dp
 
 /** Sudralayotgan figura taxtaning qayeriga tushishi va qaysi qatorlarni tozalashi. */
 data class Ghost(val shape: Shape, val row: Int, val col: Int, val color: Int, val lines: Lines)
@@ -41,12 +46,32 @@ fun BoardView(
         }
     }
 
+    BoardGrid(
+        board = board,
+        ghost = ghost,
+        clearingCells = clearEffect.cells,
+        clearProgress = progress.value,
+        onPositioned = onPositioned,
+        modifier = modifier,
+    )
+}
+
+/** Taxtaning o'zi. [clearProgress] 0..1 — tozalanayotgan bloklar animatsiyasi holati. */
+@Composable
+fun BoardGrid(
+    board: Board,
+    ghost: Ghost?,
+    clearingCells: Map<Int, Int>,
+    clearProgress: Float,
+    modifier: Modifier = Modifier,
+    onPositioned: (LayoutCoordinates) -> Unit = {},
+) {
     Canvas(
         modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(12.dp))
             .background(BoardBackground)
-            .padding(6.dp)
+            .padding(BoardPadding)
             .onGloballyPositioned(onPositioned)
     ) {
         val cell = size.width / BOARD_SIZE
@@ -77,9 +102,9 @@ fun BoardView(
         }
 
         // Tozalanayotgan bloklar kichrayib yo'qoladi
-        val p = progress.value
+        val p = clearProgress
         if (p < 1f) {
-            clearEffect.cells.forEach { (index, color) ->
+            clearingCells.forEach { (index, color) ->
                 val r = index / BOARD_SIZE
                 val c = index % BOARD_SIZE
                 val shrink = inner * p / 2
@@ -92,4 +117,97 @@ fun BoardView(
             }
         }
     }
+}
+
+private const val PREVIEW_GROUP = "Board"
+
+@Composable
+private fun BoardPreview(
+    board: Board,
+    ghost: Ghost? = null,
+    clearingCells: Map<Int, Int> = emptyMap(),
+    clearProgress: Float = 1f,
+) {
+    BoardGrid(
+        board = board,
+        ghost = ghost,
+        clearingCells = clearingCells,
+        clearProgress = clearProgress,
+        modifier = Modifier
+            .padding(16.dp)
+            .width(360.dp),
+    )
+}
+
+@Preview(name = "Bo'sh", group = PREVIEW_GROUP, showBackground = true, backgroundColor = 0xFF4A6FC4)
+@Composable
+private fun BoardEmptyPreview() {
+    BoardPreview(PreviewData.emptyBoard)
+}
+
+@Preview(name = "O'yin o'rtasi", group = PREVIEW_GROUP, showBackground = true, backgroundColor = 0xFF4A6FC4)
+@Composable
+private fun BoardMidGamePreview() {
+    BoardPreview(PreviewData.midGameBoard)
+}
+
+@Preview(name = "Soya — joy bor", group = PREVIEW_GROUP, showBackground = true, backgroundColor = 0xFF4A6FC4)
+@Composable
+private fun BoardGhostPreview() {
+    val board = PreviewData.midGameBoard
+    BoardPreview(board, ghost = PreviewData.ghost(board, PreviewData.square, row = 1, col = 5))
+}
+
+@Preview(name = "Soya — qator va ustun tozalanadi", group = PREVIEW_GROUP, showBackground = true, backgroundColor = 0xFF4A6FC4)
+@Composable
+private fun BoardGhostClearsLinesPreview() {
+    val board = PreviewData.almostFullLinesBoard
+    BoardPreview(board, ghost = PreviewData.ghost(board, PreviewData.single, row = 0, col = 0))
+}
+
+@Preview(name = "Tozalanish — boshlanishi", group = PREVIEW_GROUP, showBackground = true, backgroundColor = 0xFF4A6FC4)
+@Composable
+private fun BoardClearingStartPreview() {
+    BoardPreview(PreviewData.midGameBoard, clearingCells = PreviewData.clearingRow, clearProgress = 0.2f)
+}
+
+@Preview(name = "Tozalanish — oxiri", group = PREVIEW_GROUP, showBackground = true, backgroundColor = 0xFF4A6FC4)
+@Composable
+private fun BoardClearingEndPreview() {
+    BoardPreview(PreviewData.midGameBoard, clearingCells = PreviewData.clearingRow, clearProgress = 0.7f)
+}
+
+@Preview(name = "Joy qolmagan", group = PREVIEW_GROUP, showBackground = true, backgroundColor = 0xFF4A6FC4)
+@Composable
+private fun BoardGameOverPreview() {
+    BoardPreview(PreviewData.gameOverBoard)
+}
+
+@Preview(name = "Kichik ekran", group = PREVIEW_GROUP, showBackground = true, backgroundColor = 0xFF4A6FC4, widthDp = 240)
+@Composable
+private fun BoardSmallPreview() {
+    BoardGrid(
+        board = PreviewData.midGameBoard,
+        ghost = null,
+        clearingCells = emptyMap(),
+        clearProgress = 1f,
+        modifier = Modifier
+            .padding(8.dp)
+            .fillMaxWidth(),
+    )
+}
+
+/** Interaktiv rejimda (Start Interactive Mode) tozalanish animatsiyasi o'ynaydi. */
+@Preview(name = "Animatsiya bilan", group = PREVIEW_GROUP, showBackground = true, backgroundColor = 0xFF4A6FC4)
+@Composable
+private fun BoardViewAnimatedPreview() {
+    BoardView(
+        board = PreviewData.midGameBoard,
+        ghost = null,
+        clearEffect = ClearEffect(PreviewData.clearingRow, generation = 1),
+        onPositioned = {},
+        modifier = Modifier
+            .padding(16.dp)
+            .width(360.dp),
+    )
 }

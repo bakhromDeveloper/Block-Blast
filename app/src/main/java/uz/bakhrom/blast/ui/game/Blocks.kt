@@ -1,12 +1,22 @@
 package uz.bakhrom.blast.ui.game
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import androidx.compose.ui.unit.dp
 import uz.bakhrom.blast.game.Shape
+import uz.bakhrom.blast.game.Shapes
 
 val BlockColors = listOf(
     Color(0xFFE53935), // qizil
@@ -46,5 +56,65 @@ fun DrawScope.drawShape(shape: Shape, color: Color, topLeft: Offset, cell: Float
     val gap = cell * 0.04f
     shape.cells.forEach { (r, c) ->
         drawBlock(color, topLeft + Offset(c * cell + gap, r * cell + gap), cell - gap * 2, alpha)
+    }
+}
+
+private const val PREVIEW_GROUP = "Blocks"
+
+@Preview(name = "Barcha ranglar", group = PREVIEW_GROUP, showBackground = true, backgroundColor = 0xFF1C2850)
+@Composable
+private fun BlockColorsPreview() {
+    Canvas(
+        Modifier
+            .padding(8.dp)
+            .size(width = (BlockColors.size * 48).dp, height = 144.dp)
+    ) {
+        val cell = size.width / BlockColors.size
+        BlockColors.forEachIndexed { i, color ->
+            // 1-qator: oddiy blok, 2-qator: soya (ghost), 3-qator: bo'sh katak
+            drawBlock(color, Offset(i * cell + 4, 4f), cell - 8)
+            drawEmptyCell(Offset(i * cell + 4, cell + 4), cell - 8)
+            drawBlock(color, Offset(i * cell + 4, cell + 4), cell - 8, alpha = 0.4f)
+            drawEmptyCell(Offset(i * cell + 4, cell * 2 + 4), cell - 8)
+        }
+    }
+}
+
+@Preview(name = "Barcha shakllar", group = PREVIEW_GROUP, showBackground = true, backgroundColor = 0xFF2B3F7E)
+@Composable
+private fun AllShapesPreview() {
+    val columns = 6
+    val rows = (Shapes.ALL.size + columns - 1) / columns
+    Canvas(
+        Modifier
+            .padding(8.dp)
+            .size(width = (columns * 72).dp, height = (rows * 72).dp)
+    ) {
+        val slot = size.width / columns
+        val cell = slot / 6
+        Shapes.ALL.forEachIndexed { i, shape ->
+            val origin = Offset((i % columns) * slot, (i / columns) * slot)
+            val topLeft = origin + Offset(
+                (slot - shape.width * cell) / 2,
+                (slot - shape.height * cell) / 2,
+            )
+            drawShape(shape, BlockColors[i % BlockColors.size], topLeft, cell)
+        }
+    }
+}
+
+private class ShapeProvider : PreviewParameterProvider<Shape> {
+    override val values = Shapes.ALL.asSequence()
+}
+
+@Preview(name = "Shakl", group = PREVIEW_GROUP, showBackground = true, backgroundColor = 0xFF2B3F7E)
+@Composable
+private fun ShapePreview(@PreviewParameter(ShapeProvider::class) shape: Shape) {
+    Canvas(
+        Modifier
+            .padding(8.dp)
+            .size(width = (shape.width * 32).dp, height = (shape.height * 32).dp)
+    ) {
+        drawShape(shape, BlockColors[shape.cells.size % BlockColors.size], Offset.Zero, size.width / shape.width)
     }
 }
