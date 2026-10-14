@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Mini App"
+rootProject.name = "Block Blast"
 include(":app")
  

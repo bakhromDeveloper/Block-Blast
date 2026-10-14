@@ -1,4 +1,4 @@
-package uz.app.mini_app
+package uz.bakhrom.blast
 
 import org.junit.Test
 
