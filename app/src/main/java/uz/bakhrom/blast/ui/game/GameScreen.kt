@@ -12,6 +12,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,12 +22,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -34,6 +38,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -58,12 +63,14 @@ import uz.bakhrom.blast.R
 import uz.bakhrom.blast.game.BOARD_SIZE
 import uz.bakhrom.blast.game.GameState
 import uz.bakhrom.blast.game.Piece
-import uz.bakhrom.blast.ui.theme.BlockBlastTheme
+import uz.bakhrom.blast.ui.theme.KubikTheme
 import kotlin.math.min
 import kotlin.math.roundToInt
 
 private const val TRAY_GRID = 5 // eng katta figura 5 katak
 internal val ScreenPadding = 16.dp
+internal val TrayHeight = 140.dp
+private val MaxContentWidth = 560.dp // planshet va katta ekranlarda o'yin markazda qoladi
 internal val DragLift = 56.dp // figura barmoqdan shuncha yuqorida turadi
 
 /** Sudrash holati. [pointer] taxtaning chap-yuqori burchagiga nisbatan (px). */
@@ -112,8 +119,12 @@ fun GameContent(
         return if (state.board.canPlace(piece.shape, row, col)) row to col else null
     }
 
-    val ghost = dragPiece?.let { piece ->
-        dropTarget(piece)?.let { (row, col) ->
+    // Barmoq har kadrda siljiydi, lekin soya faqat boshqa katakka o'tganda o'zgaradi.
+    // derivedStateOf tufayli ekran har kadrda emas, faqat soya o'zgarganda qayta chiziladi.
+    val ghost by remember(state, drag, lift) {
+        derivedStateOf(structuralEqualityPolicy()) {
+            val piece = state.tray.getOrNull(drag.slot) ?: return@derivedStateOf null
+            val (row, col) = dropTarget(piece) ?: return@derivedStateOf null
             val lines = state.board.place(piece.shape, row, col, piece.color).fullLines()
             Ghost(piece.shape, row, col, piece.color, lines)
         }
@@ -126,43 +137,51 @@ fun GameContent(
     ) {
         Column(
             Modifier
-                .fillMaxSize()
+                .align(Alignment.TopCenter)
                 .safeDrawingPadding()
+                .widthIn(max = MaxContentWidth)
+                .fillMaxSize()
                 .padding(ScreenPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Header(score = state.score, best = state.bestScore, combo = state.combo)
             Spacer(Modifier.height(16.dp))
-            BoardView(
-                board = state.board,
-                ghost = ghost,
-                clearEffect = clearEffect,
-                onPositioned = {
-                    boardOrigin = it.positionInRoot()
-                    boardCell = it.size.width.toFloat() / BOARD_SIZE
-                },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.weight(1f))
-            Tray(
-                state = state,
-                drag = drag,
-                onDragStart = { slot, position ->
-                    if (!state.isGameOver) {
-                        drag.slot = slot
-                        drag.pointer = position - boardOrigin
-                    }
-                },
-                onDragEnd = { completed ->
-                    val target = state.tray.getOrNull(drag.slot)?.let(::dropTarget)
-                    if (completed && target != null) onPlace(drag.slot, target.first, target.second)
-                    drag.slot = -1
-                },
-            )
-            Spacer(Modifier.weight(1f))
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                // Odatda taxta ekran eniga teng; past ekranlarda (planshet, gorizontal) tray'ga joy qoldiriladi
+                val boardSize = minOf(maxWidth, maxHeight - TrayHeight - 16.dp).coerceAtLeast(0.dp)
+                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    BoardView(
+                        board = state.board,
+                        ghost = ghost,
+                        clearEffect = clearEffect,
+                        onPositioned = {
+                            boardOrigin = it.positionInRoot()
+                            boardCell = it.size.width.toFloat() / BOARD_SIZE
+                        },
+                        modifier = Modifier.size(boardSize),
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Tray(
+                        state = state,
+                        drag = drag,
+                        onDragStart = { slot, position ->
+                            if (!state.isGameOver) {
+                                drag.slot = slot
+                                drag.pointer = position - boardOrigin
+                            }
+                        },
+                        onDragEnd = { completed ->
+                            val target = state.tray.getOrNull(drag.slot)?.let(::dropTarget)
+                            if (completed && target != null) onPlace(drag.slot, target.first, target.second)
+                            drag.slot = -1
+                        },
+                    )
+                    Spacer(Modifier.weight(1f))
+                }
+            }
         }
 
-        // Sudralayotgan figura
+        // Sudralayotgan figura: pointer faqat chizish bosqichida o'qiladi — qayta kompozitsiya yo'q
         if (dragPiece != null && boardCell > 0f) {
             Canvas(Modifier.fillMaxSize()) {
                 drawShape(
@@ -191,7 +210,7 @@ private fun Tray(
     Row(
         modifier
             .fillMaxWidth()
-            .height(140.dp),
+            .height(TrayHeight),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         state.tray.forEachIndexed { slot, piece ->
@@ -357,7 +376,7 @@ private fun GamePreview(
     drag: DragState = remember { DragState() },
     clearEffect: ClearEffect = ClearEffect.None,
 ) {
-    BlockBlastTheme {
+    KubikTheme {
         GameContent(
             state = state,
             clearEffect = clearEffect,
@@ -543,25 +562,25 @@ private fun TrayPreview(@PreviewParameter(TrayStateProvider::class) value: Pair<
 @Preview(name = "Yangi rekord", group = GROUP_GAME_OVER, showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
 private fun GameOverRecordPreview() {
-    BlockBlastTheme { GameOverOverlay(score = 1380, best = 1380, onRestart = {}) }
+    KubikTheme { GameOverOverlay(score = 1380, best = 1380, onRestart = {}) }
 }
 
 @Preview(name = "Rekordsiz", group = GROUP_GAME_OVER, showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
 private fun GameOverNoRecordPreview() {
-    BlockBlastTheme { GameOverOverlay(score = 640, best = 2500, onRestart = {}) }
+    KubikTheme { GameOverOverlay(score = 640, best = 2500, onRestart = {}) }
 }
 
 @Preview(name = "Nol ochko", group = GROUP_GAME_OVER, showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
 private fun GameOverZeroPreview() {
-    BlockBlastTheme { GameOverOverlay(score = 0, best = 0, onRestart = {}) }
+    KubikTheme { GameOverOverlay(score = 0, best = 0, onRestart = {}) }
 }
 
 @Preview(name = "Katta raqamlar", group = GROUP_GAME_OVER, showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
 private fun GameOverHugeScorePreview() {
-    BlockBlastTheme { GameOverOverlay(score = 9_999_999, best = 9_999_999, onRestart = {}) }
+    KubikTheme { GameOverOverlay(score = 9_999_999, best = 9_999_999, onRestart = {}) }
 }
 
 @Preview(
@@ -574,7 +593,7 @@ private fun GameOverHugeScorePreview() {
 )
 @Composable
 private fun GameOverNightPreview() {
-    BlockBlastTheme { GameOverOverlay(score = 640, best = 2500, onRestart = {}) }
+    KubikTheme { GameOverOverlay(score = 640, best = 2500, onRestart = {}) }
 }
 
 // endregion

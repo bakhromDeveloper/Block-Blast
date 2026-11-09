@@ -1,7 +1,7 @@
 <resources>
-    <string name="app_name">Block Blast</string>
+    <string name="app_name" translatable="false">Kubik</string>
     <string name="combo">Combo x%1$d</string>
-    <string name="game_over">O\'yin tugadi</string>
-    <string name="best_score">Rekord: %1$d</string>
-    <string name="play_again">Qayta o\'ynash</string>
+    <string name="game_over">Game over</string>
+    <string name="best_score">Best: %1$d</string>
+    <string name="play_again">Play again</string>
 </resources>

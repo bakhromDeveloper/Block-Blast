@@ -7,7 +7,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import uz.bakhrom.blast.ui.game.GameScreen
-import uz.bakhrom.blast.ui.theme.BlockBlastTheme
+import uz.bakhrom.blast.ui.theme.KubikTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         setContent {
-            BlockBlastTheme {
+            KubikTheme {
                 GameScreen()
             }
         }

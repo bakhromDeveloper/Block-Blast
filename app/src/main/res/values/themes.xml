@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.BlockBlast" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Ishga tushishda oq ekran "miltillamasligi" uchun fon o'yin rangida -->
+    <style name="Theme.Kubik" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background_bottom</item>
+    </style>
 </resources>

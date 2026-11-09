@@ -1,0 +1,6 @@
+<resources>
+    <string name="combo">Комбо x%1$d</string>
+    <string name="game_over">Игра окончена</string>
+    <string name="best_score">Рекорд: %1$d</string>
+    <string name="play_again">Играть снова</string>
+</resources>

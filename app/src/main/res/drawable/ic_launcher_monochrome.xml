@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- store/generate_icons.py tomonidan generatsiya qilingan. Qo'lda o'zgartirmang. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M31.52,29.35h9.96a2.17,2.17 0,0 1,2.17,2.17v9.96a2.17,2.17 0,0 1,-2.17,2.17h-9.96a2.17,2.17 0,0 1,-2.17,-2.17v-9.96a2.17,2.17 0,0 1,2.17,-2.17z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M66.52,29.35h9.96a2.17,2.17 0,0 1,2.17,2.17v9.96a2.17,2.17 0,0 1,-2.17,2.17h-9.96a2.17,2.17 0,0 1,-2.17,-2.17v-9.96a2.17,2.17 0,0 1,2.17,-2.17z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M31.52,46.85h9.96a2.17,2.17 0,0 1,2.17,2.17v9.96a2.17,2.17 0,0 1,-2.17,2.17h-9.96a2.17,2.17 0,0 1,-2.17,-2.17v-9.96a2.17,2.17 0,0 1,2.17,-2.17z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M49.02,46.85h9.96a2.17,2.17 0,0 1,2.17,2.17v9.96a2.17,2.17 0,0 1,-2.17,2.17h-9.96a2.17,2.17 0,0 1,-2.17,-2.17v-9.96a2.17,2.17 0,0 1,2.17,-2.17z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M66.52,46.85h9.96a2.17,2.17 0,0 1,2.17,2.17v9.96a2.17,2.17 0,0 1,-2.17,2.17h-9.96a2.17,2.17 0,0 1,-2.17,-2.17v-9.96a2.17,2.17 0,0 1,2.17,-2.17z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M31.52,64.35h9.96a2.17,2.17 0,0 1,2.17,2.17v9.96a2.17,2.17 0,0 1,-2.17,2.17h-9.96a2.17,2.17 0,0 1,-2.17,-2.17v-9.96a2.17,2.17 0,0 1,2.17,-2.17z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M49.02,64.35h9.96a2.17,2.17 0,0 1,2.17,2.17v9.96a2.17,2.17 0,0 1,-2.17,2.17h-9.96a2.17,2.17 0,0 1,-2.17,-2.17v-9.96a2.17,2.17 0,0 1,2.17,-2.17z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M66.52,64.35h9.96a2.17,2.17 0,0 1,2.17,2.17v9.96a2.17,2.17 0,0 1,-2.17,2.17h-9.96a2.17,2.17 0,0 1,-2.17,-2.17v-9.96a2.17,2.17 0,0 1,2.17,-2.17z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M49.02,24.85h9.96a2.17,2.17 0,0 1,2.17,2.17v9.96a2.17,2.17 0,0 1,-2.17,2.17h-9.96a2.17,2.17 0,0 1,-2.17,-2.17v-9.96a2.17,2.17 0,0 1,2.17,-2.17z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M67.5,18.6L68.45,21.05L70.9,22L68.45,22.95L67.5,25.4L66.55,22.95L64.1,22L66.55,21.05z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M41,20.5L41.56,21.94L43,22.5L41.56,23.06L41,24.5L40.44,23.06L39,22.5L40.44,21.94z" />
+</vector>
