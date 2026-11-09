@@ -6,7 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import uz.bakhrom.blast.ui.game.GameScreen
+import uz.bakhrom.blast.ui.KubikApp
 import uz.bakhrom.blast.ui.theme.KubikTheme
 
 class MainActivity : ComponentActivity() {
@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             KubikTheme {
-                GameScreen()
+                KubikApp()
             }
         }
     }

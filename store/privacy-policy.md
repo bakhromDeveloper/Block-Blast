@@ -8,7 +8,7 @@ Kubik: Block Puzzle ("the app") is developed by Bakhrom ("we").
 
 - The app does not require an account and does not ask for any permissions.
 - The app does not connect to the internet and contains no ads, analytics, or third-party SDKs.
-- Your best score is stored only on your device. If Android backup is enabled on your device, it may be included in your personal Google backup, which is controlled by you and Google — we have no access to it.
+- Your best score and current game are stored only on your device. If Android backup is enabled on your device, it may be included in your personal Google backup, which is controlled by you and Google — we have no access to it.
 
 **Children.** The app does not knowingly collect any information from anyone, including children under 13.
 

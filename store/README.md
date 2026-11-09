@@ -30,6 +30,7 @@ Skrinshotlar (kamida 2 ta, telefon uchun 1080×1920 yoki 1080×2400) — emulato
 > • No timer, no pressure — think as long as you like
 > • Combo system for big scores
 > • See exactly which lines will clear before you drop a piece
+> • Your game is saved automatically — continue anytime
 > • Works offline, small download
 > • No ads, no data collection
 >
@@ -51,6 +52,7 @@ Skrinshotlar (kamida 2 ta, telefon uchun 1080×1920 yoki 1080×2400) — emulato
 > • Taymer yo'q — xohlagancha o'ylang
 > • Katta ochkolar uchun combo tizimi
 > • Figurani qo'yishdan oldin qaysi qatorlar tozalanishini ko'rasiz
+> • O'yin avtomatik saqlanadi — istalgan vaqtda davom ettiring
 > • Internetsiz ishlaydi, hajmi kichik
 > • Reklama yo'q, hech qanday ma'lumot yig'ilmaydi
 >
@@ -72,6 +74,7 @@ Skrinshotlar (kamida 2 ta, telefon uchun 1080×1920 yoki 1080×2400) — emulato
 > • Без таймера — думайте сколько угодно
 > • Система комбо для больших очков
 > • Видно заранее, какие линии очистятся
+> • Игра сохраняется автоматически — продолжайте в любой момент
 > • Работает без интернета, небольшой размер
 > • Без рекламы и без сбора данных
 >
@@ -82,7 +85,7 @@ Skrinshotlar (kamida 2 ta, telefon uchun 1080×1920 yoki 1080×2400) — emulato
 ## Play Console "App content" javoblari
 
 - **Ads:** No, my app does not contain ads
-- **Data safety:** No data collected, no data shared (rekord faqat qurilmada, SharedPreferences'da saqlanadi)
+- **Data safety:** No data collected, no data shared (rekord va o'yin holati faqat qurilmada, SharedPreferences'da saqlanadi)
 - **Content rating (IARC):** Puzzle o'yin, zo'ravonlik/qimor/chat yo'q → odatda "Everyone / 3+"
 - **Target audience:** 13+ tavsiya etiladi (bolalar uchun deb belgilansa, "Families" siyosati qo'shimcha talablar qo'yadi)
 - **Category:** Games → Puzzle

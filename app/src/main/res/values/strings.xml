@@ -4,4 +4,12 @@
     <string name="game_over">Game over</string>
     <string name="best_score">Best: %1$d</string>
     <string name="play_again">Play again</string>
+    <string name="play">Play</string>
+    <string name="continue_game">Continue</string>
+    <string name="new_game">New game</string>
+    <string name="home">Home</string>
+    <string name="menu">Menu</string>
+    <string name="new_record">New record!</string>
+    <string name="tagline">Block Puzzle</string>
+    <string name="best_label">BEST</string>
 </resources>

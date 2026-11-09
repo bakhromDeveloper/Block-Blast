@@ -3,4 +3,12 @@
     <string name="game_over">Игра окончена</string>
     <string name="best_score">Рекорд: %1$d</string>
     <string name="play_again">Играть снова</string>
+    <string name="play">Играть</string>
+    <string name="continue_game">Продолжить</string>
+    <string name="new_game">Новая игра</string>
+    <string name="home">В меню</string>
+    <string name="menu">Меню</string>
+    <string name="new_record">Новый рекорд!</string>
+    <string name="tagline">Блок-головоломка</string>
+    <string name="best_label">РЕКОРД</string>
 </resources>

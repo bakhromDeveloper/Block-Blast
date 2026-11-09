@@ -1,6 +1,25 @@
 package uz.bakhrom.blast.ui.game
 
 import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import uz.bakhrom.blast.ui.common.ButtonBlue
+import uz.bakhrom.blast.ui.common.ChunkyButton
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -22,11 +41,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -81,12 +97,14 @@ class DragState(slot: Int = -1, pointer: Offset = Offset.Zero) {
 }
 
 @Composable
-fun GameScreen(vm: GameViewModel = viewModel()) {
+fun GameScreen(onHome: () -> Unit, vm: GameViewModel = viewModel()) {
+    BackHandler(onBack = onHome)
     GameContent(
         state = vm.state,
         clearEffect = vm.clearEffect,
         onPlace = { slot, row, col -> vm.place(slot, row, col) },
         onRestart = vm::restart,
+        onHome = onHome,
     )
 }
 
@@ -96,9 +114,16 @@ fun GameContent(
     clearEffect: ClearEffect,
     onPlace: (slot: Int, row: Int, col: Int) -> Unit,
     onRestart: () -> Unit,
+    onHome: () -> Unit = {},
     drag: DragState = remember { DragState() },
 ) {
     val lift = with(LocalDensity.current) { DragLift.toPx() }
+    val haptics = LocalHapticFeedback.current
+
+    // Qatorlar tozalanganda kuchliroq tebranish
+    LaunchedEffect(clearEffect.generation) {
+        if (clearEffect.cells.isNotEmpty()) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+    }
 
     var boardOrigin by remember { mutableStateOf(Offset.Zero) }
     var boardCell by remember { mutableFloatStateOf(0f) }
@@ -144,7 +169,15 @@ fun GameContent(
                 .padding(ScreenPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Header(score = state.score, best = state.bestScore, combo = state.combo)
+            Box(Modifier.fillMaxWidth()) {
+                MenuButton(onClick = onHome, modifier = Modifier.align(Alignment.TopStart))
+                Header(
+                    score = state.score,
+                    best = state.bestScore,
+                    combo = state.combo,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
+            }
             Spacer(Modifier.height(16.dp))
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 // Odatda taxta ekran eniga teng; past ekranlarda (planshet, gorizontal) tray'ga joy qoldiriladi
@@ -172,7 +205,10 @@ fun GameContent(
                         },
                         onDragEnd = { completed ->
                             val target = state.tray.getOrNull(drag.slot)?.let(::dropTarget)
-                            if (completed && target != null) onPlace(drag.slot, target.first, target.second)
+                            if (completed && target != null) {
+                                haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                onPlace(drag.slot, target.first, target.second)
+                            }
                             drag.slot = -1
                         },
                     )
@@ -193,8 +229,18 @@ fun GameContent(
             }
         }
 
-        if (state.isGameOver) {
-            GameOverOverlay(score = state.score, best = state.bestScore, onRestart = onRestart)
+        AnimatedVisibility(
+            visible = state.isGameOver,
+            enter = fadeIn(tween(300, delayMillis = 350)),
+            exit = fadeOut(tween(150)),
+        ) {
+            GameOverOverlay(
+                score = state.score,
+                best = state.bestScore,
+                isNewRecord = state.isNewRecord,
+                onRestart = onRestart,
+                onHome = onHome,
+            )
         }
     }
 }
@@ -230,9 +276,9 @@ private fun Tray(
 }
 
 @Composable
-private fun Header(score: Int, best: Int, combo: Int) {
+private fun Header(score: Int, best: Int, combo: Int, modifier: Modifier = Modifier) {
     val animatedScore by animateIntAsState(score, label = "score")
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = "👑 $best",
             color = Color(0xFFFFD54F),
@@ -303,8 +349,39 @@ private fun TraySlot(
     }
 }
 
+/** Pauza belgisi: bosh menyuga qaytaradi (o'yin avtomatik saqlangan). */
 @Composable
-private fun GameOverOverlay(score: Int, best: Int, onRestart: () -> Unit) {
+private fun MenuButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val description = stringResource(R.string.menu)
+    Box(
+        modifier
+            .size(44.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color.White.copy(alpha = 0.16f))
+            .clickable(onClick = onClick, role = Role.Button)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(18.dp)) {
+            val bar = size.width * 0.32f
+            val radius = CornerRadius(bar * 0.35f)
+            drawRoundRect(Color.White, Offset.Zero, Size(bar, size.height), radius)
+            drawRoundRect(Color.White, Offset(size.width - bar, 0f), Size(bar, size.height), radius)
+        }
+    }
+}
+
+@Composable
+private fun GameOverOverlay(
+    score: Int,
+    best: Int,
+    isNewRecord: Boolean,
+    onRestart: () -> Unit,
+    onHome: () -> Unit,
+) {
+    val appear = remember { Animatable(0.85f) }
+    LaunchedEffect(Unit) { appear.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 300f)) }
+
     Box(
         Modifier
             .fillMaxSize()
@@ -312,34 +389,40 @@ private fun GameOverOverlay(score: Int, best: Int, onRestart: () -> Unit) {
             .pointerInput(Unit) { awaitEachGesture { awaitFirstDown().consume() } },
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier
+                .graphicsLayer { scaleX = appear.value; scaleY = appear.value }
+                .widthIn(max = 360.dp)
+                .padding(horizontal = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Text(
-                text = stringResource(R.string.game_over),
-                color = Color.White,
+                text = stringResource(if (isNewRecord) R.string.new_record else R.string.game_over),
+                color = if (isNewRecord) Color(0xFFFFD54F) else Color.White,
                 fontSize = 32.sp,
                 fontWeight = FontWeight.ExtraBold,
             )
             Spacer(Modifier.height(16.dp))
-            Text(text = score.toString(), color = Color.White, fontSize = 56.sp, fontWeight = FontWeight.ExtraBold)
-            Text(
-                text = stringResource(R.string.best_score, best),
-                color = Color(0xFFFFD54F),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            Spacer(Modifier.height(32.dp))
-            Button(
-                onClick = onRestart,
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF43A047)),
-            ) {
+            Text(text = score.toString(), color = Color.White, fontSize = 64.sp, fontWeight = FontWeight.Black)
+            if (!isNewRecord) {
                 Text(
-                    text = stringResource(R.string.play_again),
+                    text = stringResource(R.string.best_score, best),
+                    color = Color(0xFFFFD54F),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 6.dp),
                 )
             }
+            Spacer(Modifier.height(36.dp))
+            ChunkyButton(stringResource(R.string.play_again), onClick = onRestart, Modifier.fillMaxWidth())
+            Spacer(Modifier.height(12.dp))
+            ChunkyButton(
+                stringResource(R.string.home),
+                onClick = onHome,
+                modifier = Modifier.fillMaxWidth(),
+                color = ButtonBlue,
+                height = 52.dp,
+                fontSize = 20.sp,
+            )
         }
     }
 }
@@ -562,25 +645,25 @@ private fun TrayPreview(@PreviewParameter(TrayStateProvider::class) value: Pair<
 @Preview(name = "Yangi rekord", group = GROUP_GAME_OVER, showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
 private fun GameOverRecordPreview() {
-    KubikTheme { GameOverOverlay(score = 1380, best = 1380, onRestart = {}) }
+    KubikTheme { GameOverOverlay(score = 1380, best = 1380, isNewRecord = true, onRestart = {}, onHome = {}) }
 }
 
 @Preview(name = "Rekordsiz", group = GROUP_GAME_OVER, showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
 private fun GameOverNoRecordPreview() {
-    KubikTheme { GameOverOverlay(score = 640, best = 2500, onRestart = {}) }
+    KubikTheme { GameOverOverlay(score = 640, best = 2500, isNewRecord = false, onRestart = {}, onHome = {}) }
 }
 
 @Preview(name = "Nol ochko", group = GROUP_GAME_OVER, showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
 private fun GameOverZeroPreview() {
-    KubikTheme { GameOverOverlay(score = 0, best = 0, onRestart = {}) }
+    KubikTheme { GameOverOverlay(score = 0, best = 0, isNewRecord = false, onRestart = {}, onHome = {}) }
 }
 
 @Preview(name = "Katta raqamlar", group = GROUP_GAME_OVER, showBackground = true, widthDp = 360, heightDp = 640)
 @Composable
 private fun GameOverHugeScorePreview() {
-    KubikTheme { GameOverOverlay(score = 9_999_999, best = 9_999_999, onRestart = {}) }
+    KubikTheme { GameOverOverlay(score = 9_999_999, best = 9_999_999, isNewRecord = true, onRestart = {}, onHome = {}) }
 }
 
 @Preview(
@@ -593,7 +676,7 @@ private fun GameOverHugeScorePreview() {
 )
 @Composable
 private fun GameOverNightPreview() {
-    KubikTheme { GameOverOverlay(score = 640, best = 2500, onRestart = {}) }
+    KubikTheme { GameOverOverlay(score = 640, best = 2500, isNewRecord = false, onRestart = {}, onHome = {}) }
 }
 
 // endregion

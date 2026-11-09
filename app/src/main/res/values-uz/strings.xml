@@ -3,4 +3,12 @@
     <string name="game_over">O\'yin tugadi</string>
     <string name="best_score">Rekord: %1$d</string>
     <string name="play_again">Qayta o\'ynash</string>
+    <string name="play">O\'ynash</string>
+    <string name="continue_game">Davom etish</string>
+    <string name="new_game">Yangi o\'yin</string>
+    <string name="home">Bosh menyu</string>
+    <string name="menu">Menyu</string>
+    <string name="new_record">Yangi rekord!</string>
+    <string name="tagline">Blok boshqotirma</string>
+    <string name="best_label">REKORD</string>
 </resources>

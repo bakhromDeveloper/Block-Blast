@@ -12,7 +12,14 @@ data class GameState(
     val bestScore: Int = 0,
     val combo: Int = 0,
     val isGameOver: Boolean = false,
-)
+    /** Shu o'yin boshlanishidagi rekord — "Yangi rekord!" ni aniqlash uchun. */
+    val previousBest: Int = 0,
+) {
+    val isNewRecord: Boolean get() = score > previousBest
+
+    /** O'yin boshlangan va hali tugamagan — davom ettirsa bo'ladi. */
+    val canContinue: Boolean get() = !isGameOver && score > 0
+}
 
 data class MoveResult(
     val state: GameState,
@@ -34,8 +41,11 @@ class Game(private val random: Random = Random.Default) {
 
     fun newGame(bestScore: Int): GameState {
         val board = Board()
-        return GameState(board = board, tray = newTray(board), bestScore = bestScore)
+        return GameState(board = board, tray = newTray(board), bestScore = bestScore, previousBest = bestScore)
     }
+
+    /** Saqlangan holatni qabul qiladi: figuralarga shu o'yin ichida yagona id beriladi. */
+    fun adopt(saved: GameState): GameState = saved.copy(tray = saved.tray.map { it?.copy(id = nextId++) })
 
     /** Figurani qo'yadi. Qo'yib bo'lmasa null qaytaradi. */
     fun place(state: GameState, slot: Int, row: Int, col: Int): MoveResult? {
