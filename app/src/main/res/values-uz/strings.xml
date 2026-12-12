@@ -11,4 +11,14 @@
     <string name="new_record">Yangi rekord!</string>
     <string name="tagline">Blok boshqotirma</string>
     <string name="best_label">REKORD</string>
+    <string name="paused">Pauza</string>
+    <string name="sound">Tovush</string>
+    <string name="vibration">Tebranish</string>
+    <string name="state_on">Yoqilgan</string>
+    <string name="state_off">O\'chirilgan</string>
+    <string name="praise_good">Yaxshi!</string>
+    <string name="praise_great">Zo\'r!</string>
+    <string name="praise_excellent">A\'lo!</string>
+    <string name="praise_amazing">Ajoyib!</string>
+    <string name="praise_all_clear">Taxta toza!</string>
 </resources>

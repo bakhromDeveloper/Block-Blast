@@ -12,4 +12,14 @@
     <string name="new_record">New record!</string>
     <string name="tagline">Block Puzzle</string>
     <string name="best_label">BEST</string>
+    <string name="paused">Paused</string>
+    <string name="sound">Sound</string>
+    <string name="vibration">Vibration</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="praise_good">Good!</string>
+    <string name="praise_great">Great!</string>
+    <string name="praise_excellent">Excellent!</string>
+    <string name="praise_amazing">Amazing!</string>
+    <string name="praise_all_clear">All clear!</string>
 </resources>

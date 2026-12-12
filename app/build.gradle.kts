@@ -12,13 +12,13 @@ val keystoreProps = Properties().apply {
 }
 
 android {
-    namespace = "uz.bakhrom.blast"
+    namespace = "uz.bakhrom.kubik"
     compileSdk {
         version = release(36)
     }
 
     defaultConfig {
-        applicationId = "uz.bakhrom.blast"
+        applicationId = "uz.bakhrom.kubik"
         minSdk = 24
         targetSdk = 36
         versionCode = 1

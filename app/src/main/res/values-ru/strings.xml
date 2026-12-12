@@ -11,4 +11,14 @@
     <string name="new_record">Новый рекорд!</string>
     <string name="tagline">Блок-головоломка</string>
     <string name="best_label">РЕКОРД</string>
+    <string name="paused">Пауза</string>
+    <string name="sound">Звук</string>
+    <string name="vibration">Вибрация</string>
+    <string name="state_on">Вкл</string>
+    <string name="state_off">Выкл</string>
+    <string name="praise_good">Хорошо!</string>
+    <string name="praise_great">Отлично!</string>
+    <string name="praise_excellent">Превосходно!</string>
+    <string name="praise_amazing">Потрясающе!</string>
+    <string name="praise_all_clear">Поле чистое!</string>
 </resources>
